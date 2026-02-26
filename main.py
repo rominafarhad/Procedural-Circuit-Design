@@ -1,38 +1,52 @@
-import drawer
+from drawer import CircuitDrawer
 import logic
 
-def run_generator():
-    # 1. Initialize graphics
-    t, screen = drawer.setup_pen()
+def run_ultra_generator():
+    # Initialize the Pro Drawer Class
+    cd = CircuitDrawer()
     
-    # Change speed to see the drawing process (1 = slow, 10 = fast, 0 = instant)
-    t.speed(3) 
+    # Starting Position: Bottom Center
+    cd.t.penup()
+    cd.t.goto(0, -380)
+    cd.t.setheading(90)
+    cd.t.pendown()
     
-    # 2. Set starting position
-    drawer.reset_position(t, -420, 0)
-    
-    # 3. Generate schematic instructions (Depth 3)
-    raw_commands = logic.apply_rules("A", logic.SCHEMATIC_RULES, 3)
-    
-    print("--- Generator Engine Started ---")
-    print(f"Sequence: {raw_commands}")
+    # Generate Instructions - Depth 3 is massive!
+    commands = logic.apply_rules("A", logic.SCHEMATIC_RULES, 3)
+    stack = []
 
-    # 4. Interpret and Draw
-    for cmd in raw_commands:
-        if cmd == "R":
-            drawer.draw_resistor(t)
-        elif cmd == "C":
-            drawer.draw_capacitor(t)
-        elif cmd == "L":
-            t.forward(30)
-            
-    print("--- Rendering Complete ---")
-    
-    # 5. Export result
-    drawer.save_output(screen, "schematic_output")
-    
-    print("Drawing finished. Click on the window to close it.")
-    screen.mainloop() # This keeps the window open until you close it
+    print("--- [ULTRA GENERATOR ACTIVE] ---")
+    print(f"Total instructions to process: {len(commands)}")
+
+    for cmd in commands:
+        if cmd == "R": cd.draw_resistor()
+        elif cmd == "C": cd.draw_capacitor()
+        elif cmd == "I": cd.draw_inductor()
+        elif cmd == "S": cd.draw_source()
+        elif cmd == "L": cd.t.forward(30)
+        elif cmd == "+": cd.t.right(45) # Professional 45-degree branching
+        elif cmd == "-": cd.t.left(45)
+        elif cmd == "[": # Save current state (Position & Heading)
+            stack.append((cd.t.position(), cd.t.heading()))
+        elif cmd == "]": # Backtrack to last node
+            if stack:
+                pos, head = stack.pop()
+                cd.t.penup()
+                cd.t.setposition(pos)
+                cd.t.setheading(head)
+                cd.t.pendown()
+
+    # Print Topology Statistics
+    print("\n--- [NETWORK TOPOLOGY REPORT] ---")
+    total_comps = sum(cd.counters.values())
+    print(f"Total Components Mapped: {total_comps}")
+    for key, value in cd.counters.items():
+        print(f" - {key} Elements: {value}")
+
+    # Finalize and Save
+    cd.save_output("ultra_dense_network")
+    print("\nProcess finished. Close the window to exit.")
+    cd.screen.mainloop()
 
 if __name__ == "__main__":
-    run_generator()
+    run_ultra_generator()

@@ -1,58 +1,65 @@
 import turtle
 import os
 
-def setup_pen():
-    screen = turtle.Screen()
-    screen.setup(900, 600)
-    screen.title("Engineering Schematic Generator v1.0")
-    
-    t = turtle.Turtle()
-    t.speed(0)
-    t.pensize(2)
-    t.color("#2c3e50")
-    return t, screen
+class CircuitDrawer:
+    def __init__(self):
+        self.t, self.screen = self.setup_pen()
+        self.counters = {"R": 0, "C": 0, "I": 0, "S": 0}
 
-def draw_resistor(t):
-    t.forward(15)
-    for _ in range(3):
-        t.right(60)
-        t.forward(10)
-        t.left(120)
-        t.forward(10)
-        t.right(60)
-    t.forward(15)
+    def setup_pen(self):
+        screen = turtle.Screen()
+        screen.setup(1200, 900)
+        screen.title("Ultra-Advanced Network Topology Generator v3.0")
+        t = turtle.Turtle()
+        t.speed(0) # Fastest drawing
+        t.pensize(2)
+        t.color("#1a1a1a")
+        return t, screen
 
-def draw_capacitor(t):
-    t.forward(20)
-    t.left(90)
-    t.forward(15)
-    t.backward(30)
-    t.forward(15)
-    t.right(90)
-    
-    t.penup()
-    t.forward(10)
-    t.pendown()
-    
-    t.left(90)
-    t.forward(15)
-    t.backward(30)
-    t.forward(15)
-    t.right(90)
-    t.forward(20)
+    def _write_label(self, label_type):
+        """Internal method to label components (e.g., R1, C1)"""
+        self.counters[label_type] += 1
+        current_pos = self.t.position()
+        self.t.penup()
+        # Offset label slightly above the component
+        self.t.sety(current_pos[1] + 15)
+        self.t.write(f"{label_type}{self.counters[label_type]}", align="center", font=("Arial", 8, "bold"))
+        self.t.goto(current_pos)
+        self.t.pendown()
 
-def reset_position(t, x, y):
-    t.penup()
-    t.goto(x, y)
-    t.setheading(0)
-    t.pendown()
+    def draw_resistor(self):
+        self._write_label("R")
+        self.t.forward(10)
+        for _ in range(3):
+            self.t.right(60); self.t.forward(8); self.t.left(120); self.t.forward(8); self.t.right(60)
+        self.t.forward(10)
 
-def save_output(turtle_screen, filename):
-    # Ensure output directory exists
-    if not os.path.exists('output'):
-        os.makedirs('output')
-    
-    # Save as PostScript (Standard Vector format for Turtle)
-    canvas = turtle_screen.getcanvas()
-    canvas.postscript(file=f"output/{filename}.ps")
-    print(f"Vector graphic saved to output/{filename}.ps")
+    def draw_capacitor(self):
+        self._write_label("C")
+        self.t.forward(15)
+        self.t.left(90); self.t.forward(12); self.t.backward(24); self.t.forward(12); self.t.right(90)
+        self.t.penup(); self.t.forward(8); self.t.pendown()
+        self.t.left(90); self.t.forward(12); self.t.backward(24); self.t.forward(12); self.t.right(90)
+        self.t.forward(15)
+
+    def draw_inductor(self):
+        self._write_label("I")
+        for _ in range(4):
+            self.t.circle(4, 180)
+            self.t.right(180)
+        self.t.setheading(self.t.heading() + 180)
+
+    def draw_source(self):
+        self._write_label("S")
+        self.t.forward(10)
+        self.t.penup(); self.t.goto(self.t.xcor(), self.t.ycor()-10); self.t.pendown()
+        self.t.circle(10)
+        self.t.penup(); self.t.goto(self.t.xcor(), self.t.ycor()+10); self.t.pendown()
+        self.t.forward(10)
+
+    def save_output(self, filename):
+        if not os.path.exists('output'):
+            os.makedirs('output')
+        canvas = self.screen.getcanvas()
+        canvas.postscript(file=f"output/{filename}.ps")
+        print(f"Exported to output/{filename}.ps")

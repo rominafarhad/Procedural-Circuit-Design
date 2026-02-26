@@ -1,21 +1,15 @@
 def apply_rules(axiom, rules, depth):
-    """
-    Core L-System algorithm to grow the instruction string.
-    """
     result = axiom
     for _ in range(depth):
         new_string = ""
         for char in result:
-            if char in rules:
-                new_string += rules[char]
-            else:
-                new_string += char
+            new_string += rules.get(char, char)
         result = new_string
     return result
 
-# R: Resistor, C: Capacitor, L: Line (Wire)
-# Expansion rules for creating complex patterns
+# Advanced Recursive Grammar for Power Grid Simulation
+# Each 'A' expands into a complex network of branching paths
 SCHEMATIC_RULES = {
-    "A": "R L B",
-    "B": "C L A"
+    "A": "L R [ + L C A ] [ - L I A ] L S [ + L R ] [ - L C ] L A",
+    "B": "L I [ + L S ] [ - L R ] L C"
 }

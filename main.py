@@ -1,52 +1,55 @@
 from drawer import CircuitDrawer
 import logic
 
-def run_ultra_generator():
-    # Initialize the Pro Drawer Class
+def run_optimized_generator():
+    """Main execution function to generate the circuit network."""
     cd = CircuitDrawer()
     
-    # Starting Position: Bottom Center
+    # Initialize position: Start from bottom center growing upwards
+    cd.t.color("#7F8C8D")
     cd.t.penup()
-    cd.t.goto(0, -380)
+    cd.t.goto(0, -350)
     cd.t.setheading(90)
     cd.t.pendown()
     
-    # Generate Instructions - Depth 3 is massive!
+    # Process L-System rules (Depth 3 provides high complexity without clutter)
     commands = logic.apply_rules("A", logic.SCHEMATIC_RULES, 3)
+    
+    # Stack to store (position, heading) for branching nodes
     stack = []
 
-    print("--- [ULTRA GENERATOR ACTIVE] ---")
-    print(f"Total instructions to process: {len(commands)}")
-
+    print("--- GENERATING OPTIMIZED INDUSTRIAL NETWORK ---")
+    
     for cmd in commands:
-        if cmd == "R": cd.draw_resistor()
-        elif cmd == "C": cd.draw_capacitor()
-        elif cmd == "I": cd.draw_inductor()
-        elif cmd == "S": cd.draw_source()
-        elif cmd == "L": cd.t.forward(30)
-        elif cmd == "+": cd.t.right(45) # Professional 45-degree branching
-        elif cmd == "-": cd.t.left(45)
-        elif cmd == "[": # Save current state (Position & Heading)
+        if cmd == "R":
+            cd.draw_resistor()
+        elif cmd == "C":
+            cd.draw_capacitor()
+        elif cmd == "I":
+            cd.draw_inductor()
+        elif cmd == "S":
+            cd.draw_source()
+        elif cmd == "L":
+            cd.t.forward(50) # Extended spacing for visual clarity
+        elif cmd == "+":
+            cd.t.right(90)   # Orthogonal branching for professional layout
+        elif cmd == "-":
+            cd.t.left(90)
+        elif cmd == "[": 
+            # Push current state to stack (Start of a branch)
             stack.append((cd.t.position(), cd.t.heading()))
-        elif cmd == "]": # Backtrack to last node
+        elif cmd == "]":
+            # Pop state from stack (Return to the branch node)
             if stack:
-                pos, head = stack.pop()
+                p, h = stack.pop()
                 cd.t.penup()
-                cd.t.setposition(pos)
-                cd.t.setheading(head)
+                cd.t.setposition(p)
+                cd.t.setheading(h)
                 cd.t.pendown()
 
-    # Print Topology Statistics
-    print("\n--- [NETWORK TOPOLOGY REPORT] ---")
-    total_comps = sum(cd.counters.values())
-    print(f"Total Components Mapped: {total_comps}")
-    for key, value in cd.counters.items():
-        print(f" - {key} Elements: {value}")
-
-    # Finalize and Save
-    cd.save_output("ultra_dense_network")
-    print("\nProcess finished. Close the window to exit.")
+    print(f"Network Complete: {sum(cd.counters.values())} Components labeled and placed.")
+    cd.save_output("final_optimized_network")
     cd.screen.mainloop()
 
 if __name__ == "__main__":
-    run_ultra_generator()
+    run_optimized_generator()

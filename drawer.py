@@ -1,4 +1,5 @@
 import turtle
+import os
 
 def setup_pen():
     screen = turtle.Screen()
@@ -45,3 +46,13 @@ def reset_position(t, x, y):
     t.goto(x, y)
     t.setheading(0)
     t.pendown()
+
+def save_output(turtle_screen, filename):
+    # Ensure output directory exists
+    if not os.path.exists('output'):
+        os.makedirs('output')
+    
+    # Save as PostScript (Standard Vector format for Turtle)
+    canvas = turtle_screen.getcanvas()
+    canvas.postscript(file=f"output/{filename}.ps")
+    print(f"Vector graphic saved to output/{filename}.ps")
